@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>WebGIS 3D Gedung UGM | Wahyu Bintara (NIT 24335298)</title>
+  <meta name="description" content="Website 3D interaktif persebaran gedung Universitas Gadjah Mada berbasis ArcGIS Online Web Scene." />
+  <link rel="icon" type="image/png" href="assets/logo-ugm.png" />
+
+  <!-- ArcGIS Maps SDK for JavaScript 4.33 -->
+  <link rel="stylesheet" href="https://js.arcgis.com/4.33/esri/themes/light/main.css" id="esri-theme" />
+  <script src="https://js.arcgis.com/4.33/"></script>
+
+  <!-- Font Google: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+  <!-- Layar Pemuatan -->
+  <div id="loader" class="loader">
+    <div class="loader__card">
+      <div class="loader__logo-wrap">
+        <img src="assets/logo-ugm.png" alt="Logo Universitas Gadjah Mada" class="loader__logo" />
+        <div class="loader__ring"></div>
+      </div>
+      <h2 class="loader__title" data-i18n="appTitle">WebGIS 3D Gedung UGM</h2>
+      <p class="loader__text" data-i18n="loadingText">Menyiapkan model 3D kampus Universitas Gadjah Mada…</p>
+      <div class="loader__credit">
+        <img src="assets/wahyu-bintara.jpg" alt="Wahyu Bintara" class="loader__avatar" />
+        <span><strong>Wahyu Bintara</strong> &bull; NIT 24335298 &bull; STPN</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header / Topbar -->
+  <header class="topbar">
+    <div class="topbar__brand">
+      <div class="topbar__logo-box" title="Universitas Gadjah Mada">
+        <img src="assets/logo-ugm.png" alt="Logo UGM" class="topbar__logo-img" />
+      </div>
+      <div class="topbar__titles">
+        <div class="topbar__title-row">
+          <h1 class="topbar__title" data-i18n="appTitle">WebGIS 3D Gedung UGM</h1>
+          <span class="topbar__badge">3D Campus GIS</span>
+        </div>
+        <p class="topbar__subtitle" data-i18n="appSubtitle">Sistem Informasi Geografis Bangunan Universitas Gadjah Mada</p>
+      </div>
+    </div>
+
+    <div class="topbar__right">
+      <!-- Kartu Profil Singkat Pengembang di Header (klik untuk detail) -->
+      <button class="author-pill" id="btn-profile-pill" title="Lihat Profil Pengembang">
+        <img src="assets/wahyu-bintara.jpg" alt="Wahyu Bintara" class="author-pill__photo" />
+        <div class="author-pill__info">
+          <span class="author-pill__name">Wahyu Bintara</span>
+          <span class="author-pill__inst">NIT 24335298 &bull; STPN</span>
+        </div>
+      </button>
+
+      <!-- Language Switcher (ID | EN) -->
+      <div class="lang-switch" role="group" aria-label="Language Switcher">
+        <button class="lang-switch__btn active" data-lang="id" title="Bahasa Indonesia">ID</button>
+        <button class="lang-switch__btn" data-lang="en" title="English">EN</button>
+      </div>
+
+      <nav class="topbar__actions">
+        <button class="btn btn--glass" id="btn-list" title="Buka/Tutup Daftar Gedung">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          <span data-i18n="btnList">Daftar Gedung</span>
+        </button>
+        <button class="btn btn--accent" id="btn-tour" title="Tur Kamera 3D Otomatis">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <span data-i18n="btnTour">Tur 3D</span>
+        </button>
+        <button class="btn btn--glass" id="btn-about" title="Tentang Aplikasi & Identitas">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span data-i18n="btnAbout">Tentang</span>
+        </button>
+        <button class="btn btn--icon-glass" id="btn-theme" title="Ganti Tema Terang/Gelap" aria-label="Ganti Tema">🌙</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- Panel Samping: Daftar & Pencarian Gedung -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__header">
+        <div>
+          <h2 data-i18n="sidebarTitle">Eksplorasi Gedung</h2>
+          <p class="sidebar__caption" data-i18n="sidebarCaption">Pilih bangunan untuk navigasi 3D</p>
+        </div>
+        <button class="btn btn--icon btn--small" id="btn-close-list" title="Sembunyikan Panel">✕</button>
+      </div>
+
+      <div class="sidebar__search">
+        <div class="search-box">
+          <svg class="search-box__icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="filter-input" data-i18n-placeholder="searchPlaceholder" placeholder="Cari nama gedung UGM…" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="sidebar__filters">
+        <label for="filter-lantai" data-i18n="filterLabel">Filter Lantai</label>
+        <select id="filter-lantai">
+          <option value="all" data-i18n="optAll">Semua Lantai</option>
+          <option value="1" data-i18n="opt1">1 Lantai</option>
+          <option value="2" data-i18n="opt2">2 Lantai</option>
+          <option value="3-4" data-i18n="opt34">3–4 Lantai</option>
+          <option value="5" data-i18n="opt5">≥ 5 Lantai</option>
+        </select>
+      </div>
+
+      <div class="stats" id="stats">
+        <div class="stat">
+          <span class="stat__value" id="stat-total">–</span>
+          <span class="stat__label" data-i18n="statTotal">Total Gedung</span>
+        </div>
+        <div class="stat">
+          <span class="stat__value" id="stat-tinggi">–</span>
+          <span class="stat__label" data-i18n="statHeight">Tertinggi (m)</span>
+        </div>
+        <div class="stat">
+          <span class="stat__value" id="stat-rata">–</span>
+          <span class="stat__label" data-i18n="statAvg">Rata-rata Lt</span>
+        </div>
+      </div>
+
+      <ul class="building-list" id="building-list">
+        <li class="building-list__empty" data-i18n="loadingList">Memuat data gedung…</li>
+      </ul>
+
+      <div class="sidebar__footer" id="sidebar-footer-profile" title="Klik untuk melihat identitas">
+        <img src="assets/wahyu-bintara.jpg" alt="Wahyu Bintara" class="sidebar__footer-photo" />
+        <div class="sidebar__footer-text">
+          <strong>Wahyu Bintara</strong>
+          <span>NIT 24335298 &bull; STPN</span>
+        </div>
+        <img src="assets/logo-ugm.png" alt="Logo UGM" class="sidebar__footer-logo" />
+      </div>
+    </aside>
+
+    <!-- Viewport Peta 3D -->
+    <section class="viewport">
+      <div id="viewDiv"></div>
+
+      <!-- Panel Ganti Cuaca & Suasana 3D (Weather Switcher) -->
+      <div class="weather-dock" aria-label="Pengaturan Cuaca 3D">
+        <span class="weather-dock__label" data-i18n="weatherLabel">Cuaca</span>
+        <div class="weather-dock__btns">
+          <button class="w-btn active" data-weather="sunny" title="Cerah (Sunny)">
+            <span>☀️</span><span data-i18n="wSunny">Cerah</span>
+          </button>
+          <button class="w-btn" data-weather="cloudy" title="Berawan (Cloudy)">
+            <span>⛅</span><span data-i18n="wCloudy">Berawan</span>
+          </button>
+          <button class="w-btn" data-weather="rainy" title="Hujan (Rainy)">
+            <span>🌧️</span><span data-i18n="wRainy">Hujan</span>
+          </button>
+          <button class="w-btn" data-weather="foggy" title="Berkabut (Foggy)">
+            <span>🌫️</span><span data-i18n="wFoggy">Kabut</span>
+          </button>
+          <button class="w-btn" data-weather="night" title="Malam Hari (Night)">
+            <span>🌙</span><span data-i18n="wNight">Malam</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Floating Quick Controls -->
+      <div class="floating-controls" title="Kontrol Cepat Kamera">
+        <button class="f-btn" id="btn-reset-view" title="Reset Sudut Pandang Awal">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          <span data-i18n="btnReset">Reset Kamera</span>
+        </button>
+        <button class="f-btn" id="btn-tilt-toggle" title="Beralih Tampilan 3D Miring / 2D Atas">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          <span id="tilt-label" data-i18n="btnMode2D">Mode 2D Atas</span>
+        </button>
+        <button class="f-btn" id="btn-auto-spin" title="Putar Panorama Kampus Otomatis">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span id="spin-label" data-i18n="btnSpin">Rotasi Kampus</span>
+        </button>
+      </div>
+
+      <!-- Kartu Info Gedung Terpilih (Disamakan atributnya dengan popup layer) -->
+      <div class="info-card hidden" id="info-card">
+        <button class="btn btn--icon btn--small info-card__close" id="info-close" title="Tutup">✕</button>
+        <div class="info-card__header">
+          <span class="info-card__dot"></span>
+          <p class="info-card__eyebrow">GEDUNG_UGM_WAHYU BINTARA</p>
+        </div>
+        <h3 class="info-card__title" id="info-title">–</h3>
+        <div class="info-card__table-wrap">
+          <table class="attr-table">
+            <tbody id="info-tbody"></tbody>
+          </table>
+        </div>
+        <div class="info-card__actions">
+          <button class="btn btn--primary btn--small" id="info-zoom">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+            <span data-i18n="btnZoom">Fokus Dekat</span>
+          </button>
+          <button class="btn btn--outline btn--small" id="info-orbit">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+            <span data-i18n="btnOrbit">Orbit 360°</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Indikator Tur 3D -->
+      <div class="tour-bar hidden" id="tour-bar">
+        <span class="tour-bar__pulse"></span>
+        <span id="tour-label">Tur 3D</span>
+        <div class="tour-bar__progress"><div id="tour-progress"></div></div>
+        <button class="btn btn--small btn--danger" id="tour-stop" data-i18n="btnStop">■ Berhenti</button>
+      </div>
+
+      <!-- Bar Koordinat & Watermark Bawah -->
+      <div class="coords" id="coords">Lat –, Lon – | Tinggi kamera – m | © Wahyu Bintara (NIT 24335298)</div>
+    </section>
+  </main>
+
+  <!-- Modal Tentang Aplikasi & Identitas Pengembang -->
+  <div class="modal hidden" id="modal-about">
+    <div class="modal__box">
+      <button class="btn btn--icon btn--small modal__close" data-close="modal-about">✕</button>
+
+      <div class="about-hero">
+        <img src="assets/logo-ugm.png" alt="Logo Universitas Gadjah Mada" class="about-hero__logo" />
+        <div>
+          <span class="about-hero__tag">WebGIS 3D Kampus</span>
+          <h2 data-i18n="appTitle">WebGIS 3D Gedung UGM</h2>
+          <p class="about-hero__sub">Universitas Gadjah Mada &bull; Yogyakarta</p>
+        </div>
+      </div>
+
+      <p id="about-desc" data-i18n="aboutDesc">WebGIS Gedung UGM adalah sistem informasi geografis berbasis web 3D interaktif yang menyajikan visualisasi model bangunan dan basis data spasial di lingkungan kampus Universitas Gadjah Mada.</p>
+
+      <!-- Kartu Identitas Pengembang dengan Foto Asli -->
+      <div class="identity-card">
+        <div class="identity-card__badge" data-i18n="devBadge">Identitas Pengembang</div>
+        <div class="identity-card__body">
+          <img src="assets/wahyu-bintara.jpg" alt="Foto Wahyu Bintara" class="identity-card__photo" />
+          <div class="identity-card__details">
+            <h4>Wahyu Bintara</h4>
+            <div class="identity-card__nit">NIT: <strong>24335298</strong></div>
+            <p class="identity-card__role">Sekolah Tinggi Pertanahan Nasional (STPN)</p>
+            <div class="identity-card__tags">
+              <span>GIS &amp; Pemetaan 3D</span>
+              <span>ArcGIS Online</span>
+              <span>WebGIS Development</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3 data-i18n="guideTitle">Panduan Navigasi Interaktif</h3>
+      <ul class="guide-list">
+        <li data-i18n="guide1"><strong>Klik kiri + geser</strong>: Menggeser (pan) area peta kampus.</li>
+        <li data-i18n="guide2"><strong>Klik kanan + geser</strong>: Memutar (rotate) dan memiringkan (tilt) sudut pandang 3D.</li>
+        <li data-i18n="guide3"><strong>Scroll mouse</strong>: Memperbesar atau memperkecil tampilan bangunan.</li>
+        <li data-i18n="guide4"><strong>Klik objek gedung</strong>: Menampilkan atribut <code>name</code>, <code>building</code>, <code>Lantai</code>, dan <code>Tinggi</code>.</li>
+        <li data-i18n="guide5"><strong>Ganti Cuaca &amp; Bahasa</strong>: Ubah cuaca 3D (Cerah, Berawan, Hujan, Kabut, Malam) dan bahasa (ID/EN).</li>
+      </ul>
+
+      <p class="modal__meta">
+        Sumber Data Spasial: OpenStreetMap / Overture Maps (estimasi tinggi = jumlah lantai &times; 3 m).<br/>
+        Platform: ArcGIS Online Web Scene (<code>GEDUNG_UGM_WAHYU BINTARA</code>) &amp; ArcGIS Maps SDK for JavaScript 4.33.
+      </p>
+    </div>
+  </div>
+
+  <!-- JS -->
+  <script src="js/config.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+/* =========================================================
+   theme.css – Sistem warna UGM (Biru & Emas), tipografi,
+   glassmorphism, dan tema terang/gelap
+   ========================================================= */
+:root {
+  --font: "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  /* Palet Resmi UGM */
+  --c-primary: #073b74;       /* Biru Tua UGM */
+  --c-primary-2: #0f5bb5;     /* Biru Cerah UGM */
+  --c-accent: #f2b705;        /* Emas UGM */
+  --c-accent-hover: #ffca28;
+  --c-danger: #dc3545;
+
+  --c-bg: #eef2f7;
+  --c-surface: rgba(255, 255, 255, 0.94);
+  --c-surface-solid: #ffffff;
+  --c-surface-2: #f1f5fb;
+  --c-text: #132033;
+  --c-muted: #5a6b82;
+  --c-border: rgba(15, 45, 90, 0.12);
+
+  --shadow-sm: 0 2px 8px rgba(7, 30, 66, 0.08);
+  --shadow-md: 0 12px 32px rgba(7, 30, 66, 0.16);
+  --shadow-lg: 0 20px 48px rgba(7, 30, 66, 0.24);
+  --radius: 14px;
+  --radius-sm: 9px;
+
+  --topbar-h: 68px;
+  --sidebar-w: 350px;
+  --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Tema Gelap */
+body.dark {
+  --c-bg: #0b111e;
+  --c-surface: rgba(20, 30, 48, 0.92);
+  --c-surface-solid: #141e30;
+  --c-surface-2: #1d2b44;
+  --c-text: #edf2f9;
+  --c-muted: #93a4bd;
+  --c-border: rgba(255, 255, 255, 0.11);
+  --c-primary-2: #4da3ff;
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.65);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  font-family: var(--font);
+  color: var(--c-text);
+  background: var(--c-bg);
+  transition: background var(--transition), color var(--transition);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 { margin: 0; font-weight: 700; }
+a { color: var(--c-primary-2); }
+
+/* Scrollbar kustom */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(120, 140, 170, 0.35); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(120, 140, 170, 0.55); }
+
+/* Penyesuaian widget ArcGIS */
+.esri-widget, .esri-widget--button, .esri-popup__main-container {
+  font-family: var(--font) !important;
+  border-radius: var(--radius-sm) !important;
+}
+body.dark .esri-widget,
+body.dark .esri-widget--button,
+body.dark .esri-popup__main-container,
+body.dark .esri-menu,
+body.dark .esri-search__suggestions-menu {
+  background-color: var(--c-surface-solid) !important;
+  color: var(--c-text) !important;
+}
+body.dark .esri-widget--button:hover { background-color: var(--c-surface-2) !important; }
